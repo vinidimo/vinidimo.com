@@ -445,6 +445,29 @@ function setupPortfolioMarquee() {
     });
 
     portfolioLogoTrack.append(clone);
+
+    let activeLogo;
+    let activeTimeout;
+    portfolioLogoTrack.addEventListener("pointerup", event => {
+        const logo = event.target.closest(".portfolio-logo-list li");
+        if (!logo || (event.pointerType !== "touch" &&
+            !window.matchMedia("(hover: none)").matches)) {
+            return;
+        }
+
+        clearTimeout(activeTimeout);
+        if (activeLogo && activeLogo !== logo) {
+            activeLogo.classList.add("is-replaced");
+            activeLogo.classList.remove("is-active");
+        }
+
+        activeLogo = logo;
+        activeLogo.classList.remove("is-replaced");
+        activeLogo.classList.add("is-active");
+        activeTimeout = setTimeout(() => {
+            activeLogo.classList.remove("is-active");
+        }, 3000);
+    });
 }
 
 function bindPortfolioLogoListeners() {
@@ -768,9 +791,12 @@ function openLightbox(projectIndex, updateHistory = true) {
     lightbox.classList.remove("is-closing");
     lightboxDialog.inert = false;
     lightbox.hidden = false;
+    lightbox.scrollTop = 0;
     if (lightboxContent) {
         lightboxContent.scrollTop = 0;
     }
+    lightbox.style.removeProperty("--description-visibility");
+    lightbox.style.removeProperty("--description-row");
     document.body.style.overflow = "hidden";
 
     if (updateHistory) {
@@ -792,7 +818,6 @@ function closeLightbox(updateHistory = true) {
         return;
     }
 
-    closeProjectImageZoom(false);
     lightbox.classList.add("is-closing");
     lightboxDialog.inert = true;
 
@@ -801,13 +826,14 @@ function closeLightbox(updateHistory = true) {
             return;
         }
 
+        closeProjectImageZoom(false);
         lightbox.hidden = true;
         lightbox.classList.remove("is-closing");
         document.body.style.overflow = "";
     };
 
-    const exitAnimation = lightboxContent?.getAnimations().find(animation =>
-        animation.animationName === "project-two-content-out"
+    const exitAnimation = lightbox.getAnimations().find(animation =>
+        animation.animationName === "project-lightbox-out"
     );
     if (exitAnimation) {
         exitAnimation.finished.then(finishClose, finishClose);
@@ -1034,9 +1060,11 @@ if (lightboxCloseButton) {
 }
 
 if (lightbox) {
-    lightbox.querySelector(".lightbox-header")?.addEventListener("click", () => {
-        closeLightbox();
-    });
+    lightboxContent?.addEventListener("scroll", () => {
+        const visibility = 1 - Math.min(1, Math.max(0, lightboxContent.scrollTop) / 64);
+        lightbox.style.setProperty("--description-visibility", visibility);
+        lightbox.style.setProperty("--description-row", `${visibility}fr`);
+    }, { passive: true });
 
     lightbox.addEventListener("click", event => {
         if (!lightboxZoomOverlay?.hidden) {
@@ -1049,6 +1077,20 @@ if (lightbox) {
         }
     });
 }
+
+document.querySelector(".site-header")?.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link || !lightbox || lightbox.hidden || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+    }
+
+    const { portfolioLightbox, ...pageState } = history.state ?? {};
+    if (portfolioLightbox) {
+        history.replaceState(pageState, "");
+    }
+    closeLightbox(false);
+});
 
 document.querySelectorAll("#projectLightbox .lightbox-dialog, #projectLightbox img, #projectLightbox .lightbox-caption, #projectLightbox .lightbox-gallery-grid, #projectLightbox .lightbox-close")
     .forEach(element => {

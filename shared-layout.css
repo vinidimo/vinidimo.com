@@ -95,6 +95,9 @@
 }
 
 .site-header .brand {
+    /* GoGoPosterPunch glyph height in “vinidimo” is 0.684em. */
+    --lockup-symbol-height: 1.139em;
+    --lockup-gap: 0.228em;
     padding-top: 8px;
     font-size: 1.5rem;
 }

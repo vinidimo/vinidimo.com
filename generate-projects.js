@@ -65,7 +65,7 @@ function buildProjectSlides(projects) {
     return projects.map((project, index) => `                    <div class="slide" data-project-index="${index}">
                         <img src="${escapeHtml(project.cover)}" alt="${escapeHtml(project.title)}" loading="lazy" decoding="async" width="900" height="670">
                         <div class="slide-hover">
-                            <span class="slide-hover-eyebrow">Ver projeto</span>
+                            <span class="slide-hover-line" aria-hidden="true"></span>
                             <span class="slide-hover-title">${escapeHtml(project.title)}</span>
                         </div>
                     </div>`).join("\n");

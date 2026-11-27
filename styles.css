@@ -1524,6 +1524,7 @@ section p {
 .portfolio-logo-marquee-mask {
     width: min(100%, 1180px);
     margin: 0 auto;
+    padding-block: 4px;
     overflow: hidden;
     mask-image: linear-gradient(to right, transparent 0, black 96px, black calc(100% - 96px), transparent 100%);
     -webkit-mask-image: linear-gradient(to right, transparent 0, black 96px, black calc(100% - 96px), transparent 100%);
@@ -1556,7 +1557,6 @@ section p {
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
     user-select: none;
-    pointer-events: none;
 }
 
 .portfolio-logo-list img {
@@ -1567,25 +1567,31 @@ section p {
     object-fit: contain;
     opacity: 0.5;
     filter: grayscale(1) brightness(0.7) contrast(0.9);
-    transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+    transition: opacity 360ms ease-in-out, filter 360ms ease-in-out,
+        transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
     -webkit-user-drag: none;
     -webkit-touch-callout: none;
     user-select: none;
-    pointer-events: auto;
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .portfolio-logo-list img:hover {
-        opacity: 0.85;
+    .portfolio-logo-list li:hover img {
+        opacity: 1;
         filter: none;
         transform: scale(1.04);
     }
 }
 
-.portfolio-logo-list img:active {
-    opacity: 0.85;
+.portfolio-logo-list li.is-replaced img {
+    transition: none;
+}
+
+.portfolio-logo-list li.is-active img {
+    opacity: 1;
     filter: none;
     transform: scale(1.04);
+    transition-duration: 150ms, 150ms, 180ms;
+    transition-timing-function: ease-out;
 }
 
 @media (max-width: 768px) {
@@ -1992,22 +1998,10 @@ footer {
     transform: translateY(0);
 }
 
-.slide-hover-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-bottom: 0.45rem;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-.slide-hover-eyebrow::before {
-    content: "";
+.slide-hover-line {
     width: 18px;
     height: 1px;
+    margin-bottom: 0.45rem;
     background: rgba(255, 255, 255, 0.65);
 }
 
@@ -2102,10 +2096,20 @@ footer {
 }
 
 #projectLightbox {
+    --lightbox-top: 0px;
     position: fixed;
-    inset: 0;
+    inset: var(--lightbox-top) 0 0;
     z-index: 200;
-    overflow: hidden;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+#projectLightbox::before {
+    content: "";
+    position: fixed;
+    inset: var(--lightbox-top) 0 0;
+    background: rgba(8, 14, 24, 0.76);
+    pointer-events: none;
 }
 
 #projectLightbox[hidden] {
@@ -2114,67 +2118,54 @@ footer {
 
 #projectLightbox .lightbox-dialog {
     position: relative;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    height: 100%;
+    width: min(76%, 1120px);
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-inline: auto;
     color: #f7f9fc;
 }
 
 @media (prefers-reduced-motion: no-preference) {
     #projectLightbox {
         --two-easing: cubic-bezier(0.165, 0.84, 0.44, 1);
+        --lightbox-open-duration: 600ms;
     }
 
-    #projectLightbox:not([hidden]) .lightbox-content {
-        animation: project-two-content-in 500ms var(--two-easing);
+    #projectLightbox:not([hidden]):not(.is-closing) {
+        animation: project-lightbox-in var(--lightbox-open-duration) var(--two-easing);
     }
 
-    #projectLightbox:not([hidden]) .lightbox-header {
-        animation: project-two-header-in 500ms var(--two-easing);
+    #projectLightbox:not([hidden]):not(.is-closing) .lightbox-dialog {
+        animation: project-lightbox-rise var(--lightbox-open-duration) var(--two-easing);
     }
 
-    #projectLightbox.is-closing .lightbox-content {
-        animation-name: project-two-content-out;
-        animation-fill-mode: both;
-    }
-
-    #projectLightbox.is-closing .lightbox-header {
-        animation-name: project-two-header-out;
-        animation-fill-mode: both;
+    #projectLightbox.is-closing {
+        animation: project-lightbox-out 350ms var(--two-easing) both;
     }
 }
 
-@keyframes project-two-content-in {
-    from { transform: translateY(100%) scale(0.8); opacity: 0; }
+@keyframes project-lightbox-in {
+    from { opacity: 0; }
 }
 
-@keyframes project-two-content-out {
-    to { transform: translateY(100%) scale(0.8); opacity: 0; }
+@keyframes project-lightbox-rise {
+    from { top: min(18vh, 9rem); }
+    to { top: 0; }
 }
 
-@keyframes project-two-header-in {
-    from { opacity: 0; backdrop-filter: blur(0); }
-}
-
-@keyframes project-two-header-out {
-    to { opacity: 0; backdrop-filter: blur(0); }
+@keyframes project-lightbox-out {
+    to { opacity: 0; }
 }
 
 #projectLightbox .lightbox-content {
+    flex: 1;
     background: #080e18;
-    border-radius: 12px 12px 0 0;
-    overflow: auto;
-    overscroll-behavior: contain;
+    overflow: clip;
 }
 
 #projectLightbox .lightbox-media {
-    position: relative;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    padding: 0 1.5rem 2.5rem;
-    background: transparent;
+    padding-bottom: 2.5rem;
 }
 
 #projectLightbox h2,
@@ -2189,21 +2180,20 @@ footer {
 }
 
 #projectLightbox .lightbox-gallery-grid {
-    width: min(100%, 940px);
+    width: 100%;
     height: auto;
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
 }
 
 #projectLightbox .lightbox-gallery-thumb {
     border: 0;
-    border-radius: 18px;
+    border-radius: 0;
     background: rgba(255, 255, 255, 0.03);
     padding: 0;
     overflow: hidden;
     cursor: pointer;
-    transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition: box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 #projectLightbox .lightbox-gallery-thumb img {
@@ -2216,7 +2206,6 @@ footer {
 #projectLightbox .lightbox-gallery-thumb:focus-visible,
 #projectLightbox .lightbox-gallery-thumb.active {
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
-    transform: translateY(-2px);
     background: rgba(255, 255, 255, 0.05);
 }
 
@@ -2224,16 +2213,15 @@ footer {
     position: relative;
     z-index: 1;
     display: flex;
-    justify-content: flex-end;
-    padding: calc(0.5rem + env(safe-area-inset-top)) 1rem 0.5rem;
-    background: rgba(8, 14, 24, 0.64);
-    backdrop-filter: blur(2px);
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: #080e18;
 }
 
 #projectLightbox .lightbox-caption {
-    width: min(100% - 3rem, 940px);
-    margin-inline: auto;
-    padding-block: clamp(1.25rem, 4vw, 3.5rem) 1.25rem;
+    min-width: 0;
     text-align: left;
 }
 
@@ -2255,8 +2243,9 @@ footer {
 }
 
 #projectLightbox .lightbox-close {
-    position: static;
-    flex: 0 0 auto;
+    position: fixed;
+    top: 1rem;
+    left: calc(50% + min(38%, 560px) + 0.75rem);
     z-index: 19;
     width: 2.75rem;
     height: 2.75rem;
@@ -2264,9 +2253,9 @@ footer {
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
     color: #fff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
     cursor: pointer;
     opacity: 0.86;
     backdrop-filter: blur(8px);
@@ -2274,9 +2263,19 @@ footer {
     transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
 }
 
-#projectLightbox .lightbox-close {
-    font-size: 1.9rem;
-    line-height: 1;
+#projectLightbox .lightbox-close::before,
+#projectLightbox .lightbox-close::after {
+    content: "";
+    grid-area: 1 / 1;
+    width: 1.1rem;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+
+#projectLightbox .lightbox-close::after {
+    transform: rotate(-45deg);
 }
 
 #projectLightbox .lightbox-close:hover {
@@ -2333,12 +2332,6 @@ footer {
     pointer-events: auto;
 }
 
-@media (min-width: 1400px) {
-    #projectLightbox .lightbox-gallery-grid {
-        width: min(74%, 1040px);
-    }
-}
-
 @media (max-width: 900px) {
 
     .carousel-control-previous,
@@ -2365,40 +2358,67 @@ footer {
         right: 6px;
     }
 
-    #projectLightbox .lightbox-media {
-        gap: 0.75rem;
-        padding: 0 1rem calc(1.75rem + env(safe-area-inset-bottom));
+    body:has(> #projectLightbox:not([hidden])) > .site-header {
+        z-index: 201;
     }
 
-    #projectLightbox .lightbox-caption {
-        width: calc(100% - 2rem);
+    #projectLightbox {
+        --lightbox-top: var(--site-header-height, 78px);
+        overflow: hidden;
+    }
+
+    #projectLightbox .lightbox-dialog {
+        width: 100%;
+        height: 100%;
+    }
+
+    #projectLightbox .lightbox-header {
+        flex: 0 0 auto;
+        padding: 0.85rem 1rem;
+        background: transparent;
+    }
+
+    #projectLightbox .lightbox-content {
+        min-height: 0;
+        border-radius: 12px 12px 0 0;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        overflow-anchor: none;
+    }
+
+    #projectLightbox .lightbox-description {
+        display: grid;
+        grid-template-rows: var(--description-row, 1fr);
+        opacity: var(--description-visibility, 1);
+    }
+
+    #projectLightbox .lightbox-media {
+        padding: 0 0 env(safe-area-inset-bottom);
     }
 
     #projectLightbox .lightbox-caption p {
+        min-height: 0;
+        margin-top: 0;
+        overflow: hidden;
         max-width: none;
         font-size: 0.92rem;
     }
 
     #projectLightbox .lightbox-close {
+        position: static;
+        flex-shrink: 0;
         width: 2.4rem;
         height: 2.4rem;
         background: rgba(8, 14, 24, 0.62);
         backdrop-filter: blur(6px);
     }
 
-    #projectLightbox .lightbox-close {
-        font-size: 1.65rem;
-    }
-
     #projectLightbox .lightbox-gallery-grid {
         gap: 0.6rem;
     }
 
-    #projectLightbox .lightbox-gallery-thumb {
-        border-radius: 14px;
-    }
-
     #projectLightbox .lightbox-zoom-overlay {
+        top: var(--site-header-height, 78px);
         padding: 1rem;
         backdrop-filter: none;
     }
@@ -2406,7 +2426,7 @@ footer {
     #projectLightbox .lightbox-zoom-stage,
     #projectLightbox .lightbox-zoom-stage img {
         max-height: calc(100vh - 3.5rem);
-        max-height: calc(100dvh - 3.5rem);
+        max-height: calc(100dvh - var(--site-header-height, 78px) - 2rem);
     }
 
     #projectLightbox .lightbox-zoom-stage img {

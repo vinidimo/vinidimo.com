@@ -71,7 +71,7 @@
         }
 
         function measureLogoLockups() {
-            document.querySelectorAll(".site-header .brand, .site-footer .footer-brand").forEach(lockup => {
+            document.querySelectorAll(".site-footer .footer-brand").forEach(lockup => {
                 const symbol = lockup.querySelector("img");
                 const wordmark = lockup.querySelector(".brand-wordmark, .footer-name");
                 if (!symbol || !wordmark) return;
@@ -89,7 +89,7 @@
             ? new ResizeObserver(measureLogoLockups)
             : null;
 
-        document.querySelectorAll(".site-header .brand-wordmark, .site-footer .footer-name").forEach(wordmark => {
+        document.querySelectorAll(".site-footer .footer-name").forEach(wordmark => {
             logoLockupResizeObserver?.observe(wordmark);
         });
 
