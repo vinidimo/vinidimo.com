@@ -5,7 +5,6 @@ const repoRoot = __dirname;
 const generators = [
     "generate-projects.js",
     path.join("blog", "generate-articles.js"),
-    path.join("fotos", "generate-photo-events.js"),
     "generate-layout.js"
 ];
 

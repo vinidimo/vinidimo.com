@@ -14,7 +14,7 @@ Depois de alterar um desses arquivos, execute:
 node generate-layout.js
 ```
 
-Para regenerar também projetos, artigos e eventos de fotos, execute:
+Para regenerar também projetos e artigos, execute:
 
 ```bash
 node build.js

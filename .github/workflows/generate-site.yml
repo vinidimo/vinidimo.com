@@ -9,7 +9,6 @@ on:
       - "assets/logo-black.svg"
       - "assets/logo-white.svg"
       - "blog/**"
-      - "fotos/**"
       - "partials/**"
       - "build.js"
       - "generate-layout.js"

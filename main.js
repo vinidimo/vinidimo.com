@@ -27,6 +27,7 @@ const lightboxTitle = document.getElementById("projectTitle");
 const lightboxCaption = document.getElementById("projectCaption");
 const lightboxCloseButton = document.querySelector(".lightbox-close");
 const lightboxDialog = document.querySelector("#projectLightbox .lightbox-dialog");
+const lightboxContent = document.querySelector("#projectLightbox .lightbox-content");
 const lightboxGalleryGrid = document.querySelector(".lightbox-gallery-grid");
 const lightboxZoomOverlay = document.querySelector(".lightbox-zoom-overlay");
 const lightboxZoomStage = document.querySelector(".lightbox-zoom-stage");
@@ -764,8 +765,12 @@ function openLightbox(projectIndex, updateHistory = true) {
     lightboxTitle.textContent = project.title;
     lightboxCaption.textContent = project.description;
     closeProjectImageZoom(false);
+    lightbox.classList.remove("is-closing");
+    lightboxDialog.inert = false;
     lightbox.hidden = false;
-    lightboxDialog.scrollTop = 0;
+    if (lightboxContent) {
+        lightboxContent.scrollTop = 0;
+    }
     document.body.style.overflow = "hidden";
 
     if (updateHistory) {
@@ -777,7 +782,7 @@ function openLightbox(projectIndex, updateHistory = true) {
 }
 
 function closeLightbox(updateHistory = true) {
-    if (!lightbox) {
+    if (!lightbox || lightbox.hidden || lightbox.classList.contains("is-closing")) {
         return;
     }
 
@@ -788,8 +793,27 @@ function closeLightbox(updateHistory = true) {
     }
 
     closeProjectImageZoom(false);
-    lightbox.hidden = true;
-    document.body.style.overflow = "";
+    lightbox.classList.add("is-closing");
+    lightboxDialog.inert = true;
+
+    const finishClose = () => {
+        if (!lightbox.classList.contains("is-closing")) {
+            return;
+        }
+
+        lightbox.hidden = true;
+        lightbox.classList.remove("is-closing");
+        document.body.style.overflow = "";
+    };
+
+    const exitAnimation = lightboxContent?.getAnimations().find(animation =>
+        animation.animationName === "project-two-content-out"
+    );
+    if (exitAnimation) {
+        exitAnimation.finished.then(finishClose, finishClose);
+    } else {
+        finishClose();
+    }
 }
 
 function openProjectImageZoom(index, updateHistory = true) {
@@ -834,7 +858,8 @@ function syncPortfolioLightboxWithHistory(state) {
         return;
     }
 
-    if (lightbox?.hidden || currentProject.projectIndex !== overlayState.projectIndex) {
+    if (lightbox?.hidden || lightbox?.classList.contains("is-closing") ||
+        currentProject.projectIndex !== overlayState.projectIndex) {
         openLightbox(overlayState.projectIndex, false);
     }
 
@@ -1009,6 +1034,10 @@ if (lightboxCloseButton) {
 }
 
 if (lightbox) {
+    lightbox.querySelector(".lightbox-header")?.addEventListener("click", () => {
+        closeLightbox();
+    });
+
     lightbox.addEventListener("click", event => {
         if (!lightboxZoomOverlay?.hidden) {
             closeProjectImageZoom();
